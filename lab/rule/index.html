@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fits — The Rule</title>
+<meta name="theme-color" content="#f6f1e7">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../next/style.css?v=6">
+<link rel="stylesheet" href="rule.css?v=2">
+</head>
+<body>
+<div class="app">
+  <a class="lab-link" href="../">← All games</a>
+  <header class="top">
+    <button class="icon-btn" id="btn-help" aria-label="How to play">?</button>
+    <div class="brand">
+      <span class="logo"><img class="logo-mark" src="../../icons/icon-192.png" alt="" width="30" height="30">The Rule<span class="dot">.</span></span>
+      <span class="sub" id="day-label"></span>
+    </div>
+    <span></span>
+  </header>
+
+  <main>
+    <p class="theme" id="theme"></p>
+
+    <section aria-label="Clues">
+      <ol class="clues" id="clues"></ol>
+      <p class="more" id="more"></p>
+    </section>
+
+    <h2 class="pick-title" id="pick-title">Which rule is it?</h2>
+    <ol class="rules" id="rules"></ol>
+
+    <div class="actions" id="actions">
+      <button class="go ghost" id="btn-next">Next clue</button>
+      <button class="go" id="btn-lock" disabled>Lock in</button>
+    </div>
+    <p class="note" id="note" role="status" aria-live="polite"></p>
+
+    <section class="result" id="result" hidden></section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg-help">
+  <div class="dlg-body">
+    <h2>How to play</h2>
+    <p>One of four rules is true. Clues arrive one at a time, each marked <strong>Fits</strong> or <strong>Doesn't fit</strong> the rule.</p>
+    <p>Pick the rule and lock it in. The fewer clues you need, the better your score.</p>
+    <p>Tap ✕ on a rule to cross it out as you rule it out. A wrong lock-in costs you a clue.</p>
+    <button class="go wide" id="help-close">Close</button>
+  </div>
+</dialog>
+
+<script src="puzzles.js?v=1"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>

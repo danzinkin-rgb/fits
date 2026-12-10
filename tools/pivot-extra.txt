@@ -1,0 +1,19 @@
+# Links WordNet lacks but players will expect. One pair per line; both words become linked both ways.
+# Add to this list when playtesting turns up a fair step that was rejected.
+bark yelp
+bark woof
+bark howl
+bank shore
+bank lender
+book novel
+spring well
+match game
+match lighter
+fair just
+light lamp
+cold chilly
+fast quick
+ok okay
+okay fine
+okay alright
+alright fine

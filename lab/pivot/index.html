@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Fits — Pivot</title>
+<meta name="theme-color" content="#f6f1e7">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../next/style.css?v=7">
+<link rel="stylesheet" href="pivot.css?v=6">
+</head>
+<body>
+<div class="app">
+  <a class="lab-link" href="../">← All games</a>
+  <header class="top">
+    <button class="icon-btn" id="btn-help" aria-label="How to play">?</button>
+    <div class="brand">
+      <span class="logo"><img class="logo-mark" src="../../icons/icon-192.png" alt="" width="30" height="30">Pivot<span class="dot">.</span></span>
+      <span class="sub" id="day-label"></span>
+    </div>
+    <span></span>
+  </header>
+
+  <div class="seg" role="group" aria-label="Difficulty">
+    <button id="mode-easy" aria-pressed="true">Easy</button>
+    <button id="mode-hard" aria-pressed="false">Hard</button>
+  </div>
+
+  <main>
+    <ol class="chain" id="chain" aria-label="Today's chain"></ol>
+    <p class="lives" id="lives"></p>
+
+    <form id="guess-form" autocomplete="off">
+      <input id="guess" type="text" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" placeholder="Guess a missing word" aria-label="Your guess">
+      <button class="go" type="submit">Guess</button>
+    </form>
+    <p class="note" id="note" role="status" aria-live="polite"></p>
+    <ol class="tried" id="tried" aria-label="Wrong guesses"></ol>
+
+    <section class="result" id="result" hidden></section>
+  </main>
+</div>
+
+<!-- Banner advert. Placeholder until Pivot has its own AdSense/AdMob unit; in the apps AdMob draws its banner in the same place. -->
+<aside class="ad-bar" id="ad-bar" aria-label="Advertisement"><div class="ad-slot">Advert · 320 × 50</div></aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg-help">
+  <div class="dlg-body">
+    <h2>How to play</h2>
+    <p>Each word links to the next: a common phrase, or the same word with another meaning.</p>
+    <p><em>Water › Plant › Factory › Products</em>: you water a plant, a plant is also a factory, factories make products.</p>
+    <p><strong>Easy:</strong> you see both ends. Find the two words in between, in any order. 5 misses allowed.</p>
+    <p><strong>Hard:</strong> you see only the first word and the letter count of the rest. Find the words in order. 8 misses allowed; a guess with the wrong number of letters does not count.</p>
+    <p>Stuck? Tap <strong>Hint</strong> on a missing word. The last word has no hint.</p>
+    <button class="go wide" id="help-close">Close</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-mode">
+  <div class="dlg-body choose">
+    <h2>Think you know your words?</h2>
+    <p>Easy shows both ends of the chain. Hard shows only where it starts. You can switch any time.</p>
+    <button class="go wide hard" id="pick-hard">Go Hard</button>
+    <button class="go wide easy" id="pick-easy">Go Easy</button>
+  </div>
+</dialog>
+
+<script src="puzzles.js?v=6"></script>
+<script src="app.js?v=8"></script>
+<script>
+  /* On phones, hide the banner while the keyboard is up (see .typing in pivot.css). */
+  if (matchMedia('(pointer: coarse)').matches) {
+    const g = document.getElementById('guess');
+    g.addEventListener('focus', () => document.body.classList.add('typing'));
+    g.addEventListener('blur', () => document.body.classList.remove('typing'));
+  }
+</script>
+</body>
+</html>
