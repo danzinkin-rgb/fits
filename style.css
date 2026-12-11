@@ -131,3 +131,6 @@ body.typing .ad-bar { display: none; }
 .page { max-width: 640px; margin: 0 auto; padding: 16px max(18px, env(safe-area-inset-left)) 40px; }
 .page h1 { font-size: 32px; letter-spacing: -.5px; margin: 10px 0 4px; }
 .page h2 { font-size: 20px; margin: 22px 0 6px; }
+
+/* tablets and large screens: scale the whole game up rather than leave a narrow column */
+@media (min-width: 900px) and (min-height: 1100px) { html { zoom: 1.5; } }

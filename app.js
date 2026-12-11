@@ -424,7 +424,7 @@
     d.querySelectorAll('[data-close]').forEach(b => b.onclick = () => d.close());
     if (d.id !== 'dlg-ad' && d.id !== 'dlg-mode') d.addEventListener('click', e => { if (e.target === d) d.close(); });
     const show = d.showModal;
-    d.showModal = function () { show.call(this); Ads.cover(); };
+    d.showModal = function () { show.call(this); this.scrollTop = 0; Ads.cover(); };   // open at the top, not at the focused Close button
     d.addEventListener('close', () => Ads.cover());
   });
 

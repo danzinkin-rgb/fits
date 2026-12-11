@@ -43,8 +43,7 @@ In App Store Connect, add version 2.0:
 - **Description:** see the draft below.
 - **What's New:** Fits is now Pivot, a daily word chain. Each word links to the next by a common phrase or a
   second meaning. Find the missing links in Easy or Hard.
-- **Screenshots:** new ones are needed (6.9-inch and 6.5-inch iPhone, plus 13-inch iPad because the app runs on iPad).
-  `store/shots.js` still drives the old game and must be rewritten for Pivot first.
+- **Screenshots:** `IOS=1 node store/shots.js` (6.9-inch iPhone, 1320 x 2868) and `IPAD=1 node store/shots.js` (13-inch iPad, 2064 x 2752); files in `store/out/`.
 - **App Privacy:** unchanged. The same data types are collected (analytics, advertising data, and the optional
   rating comment).
 - **Review notes:** replace "crack the secret rule" with a short description of Pivot.
@@ -64,8 +63,8 @@ Store listing:
 - **Short description (80):** A daily word chain puzzle. Find the missing links between four words.
 - **Full description:** the draft below.
 - **App icon:** `icons/icon-512.png`
-- **Feature graphic (1024 x 500):** needed; the old one shows the Fits design.
-- **Screenshots:** as for iPhone.
+- **Feature graphic (1024 x 500):** `store/out/play-feature-graphic-1024x500.png`, made by `node store/shots.js`.
+- **Screenshots:** `node store/shots.js` (1080 x 1920), files `store/out/play-*.png`.
 - **Data safety:** unchanged.
 
 Production access: Google requires at least 12 testers opted in to the closed test for 14 days in a row before a
