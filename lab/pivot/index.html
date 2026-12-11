@@ -52,8 +52,9 @@
     <p>Each word links to the next: a common phrase, or the same word with another meaning.</p>
     <p><em>Water › Plant › Factory › Products</em>: you water a plant, a plant is also a factory, factories make products.</p>
     <p><strong>Easy:</strong> you see both ends. Find the two words in between, in any order. 5 misses allowed.</p>
-    <p><strong>Hard:</strong> you see only the first word and the letter count of the rest. Find the words in order. 8 misses allowed; a guess with the wrong number of letters does not count.</p>
-    <p>Stuck? Tap <strong>Hint</strong> on a missing word. The last word has no hint.</p>
+    <p><strong>Hard:</strong> you see only the first word and the letter count of the rest. Find the words in order (a later word guessed early still counts). 8 misses allowed; a guess with the wrong number of letters does not count.</p>
+    <p>Stuck? Tap <strong>Hint</strong> on the word you are stuck on.</p>
+    <p>Easy shows the last word, so switching from Hard to Easy ends that day's Hard game.</p>
     <button class="go wide" id="help-close">Close</button>
   </div>
 </dialog>
@@ -61,14 +62,23 @@
 <dialog id="dlg-mode">
   <div class="dlg-body choose">
     <h2>Think you know your words?</h2>
-    <p>Easy shows both ends of the chain. Hard shows only where it starts. You can switch any time.</p>
+    <p>Easy shows both ends of the chain. Hard shows only where it starts. You can drop from Hard to Easy, but once you have seen the Easy board, Hard waits until tomorrow.</p>
     <button class="go wide hard" id="pick-hard">Go Hard</button>
     <button class="go wide easy" id="pick-easy">Go Easy</button>
   </div>
 </dialog>
 
-<script src="puzzles.js?v=6"></script>
-<script src="app.js?v=8"></script>
+<dialog id="dlg-switch">
+  <div class="dlg-body choose">
+    <h2>Switch to Easy?</h2>
+    <p id="switch-text"></p>
+    <button class="go wide" id="switch-stay">Keep playing Hard</button>
+    <button class="go wide easy" id="switch-go">Switch to Easy</button>
+  </div>
+</dialog>
+
+<script src="puzzles.js?v=8"></script>
+<script src="app.js?v=12"></script>
 <script>
   /* On phones, hide the banner while the keyboard is up (see .typing in pivot.css). */
   if (matchMedia('(pointer: coarse)').matches) {

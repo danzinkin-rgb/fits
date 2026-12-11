@@ -2,7 +2,7 @@
    Easy: both ends shown, find the two middle words (5 misses). Hard: only the start shown, with letter slots for
    the other three (8 misses). Every guess is simply right or wrong; the links are explained at the end.
    Hard: guesses go down the chain one word at a time; a guess of the wrong length is an error, not a miss.
-   Hints never show by themselves: the player taps Hint on a missing word. The final word has no hint. */
+   Hints never show by themselves: the player taps Hint on a missing word. The final word has a hint in Hard only; Easy shows that word. */
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -21,15 +21,22 @@
   let mode = valid(q.get('mode')) ? q.get('mode') : load('fitspivot2-mode', null);
   const chosen = valid(mode);
   let key, st, hidden;
+  const sfx = testing ? '-test-' + day : '';
+  const stateOf = m => { const s = load('fitspivot2-' + m + sfx, null); return s && s.day === day ? s : null; };
+  /* Easy shows the last word, so once today's Easy board has been seen, Hard stays closed until tomorrow
+     (unless today's Hard game was already finished). */
+  const easySeen = () => load('fitspivot2-easyseen' + sfx, null) === day;
+  const hardLocked = () => { const h = stateOf('hard') || {}; return easySeen() && !(h.done && !h.quit); };
   function setup(m) {
+    if (m === 'hard' && hardLocked()) m = 'easy';
     mode = m;
-    key = 'fitspivot2-' + m + (testing ? '-test-' + day : '');
+    key = 'fitspivot2-' + m + sfx;
     hidden = m === 'hard' ? [1, 2, 3] : [1, 2];
-    st = load(key, null);
-    if (!st || st.day !== day) st = { day, found: [], log: [], wrong: [], done: false, won: false };
+    st = stateOf(m) || { day, found: [], log: [], wrong: [], done: false, won: false };
     st.hints = st.hints || [];                                         // words whose hint the player opened
+    if (m === 'easy') save('fitspivot2-easyseen' + sfx, day);
   }
-  setup(chosen ? mode : 'easy');
+  setup(chosen ? mode : 'hard');                                       // behind the first-open dialog, show nothing away
   const keep = () => save(key, st);
   const nextHard = () => hidden.find(i => !st.found.includes(i));     // Hard: the word being guessed now
 
@@ -63,7 +70,7 @@
       return '<li class="link"><div class="word ' + cls + '">' + inner + '</div>' + below + '</li>';
     }).join('');
 
-    const left = MAX[mode] - st.wrong.length;
+    const left = (st.max || MAX[mode]) - st.wrong.length;
     $('#lives').textContent = st.done ? '' : '●'.repeat(left) + '○'.repeat(st.wrong.length) + '  ' + left + ' miss' + (left === 1 ? '' : 'es') + ' left';
     $('#guess-form').hidden = st.done;
     $('#tried').innerHTML = st.done ? '' : st.wrong.map(w => '<li>' + esc(w) + '</li>').join('');
@@ -106,10 +113,11 @@
     const shownIdx = words.findIndex((w, i) => !hidden.includes(i) && w[1].includes(g));
     if (shownIdx >= 0) return note('That one is already on the board.');
     if (st.wrong.includes(g)) return note('You already tried "' + g + '".');
-    /* Easy: a guess can fill either gap. Hard: guesses go down the chain, one word at a time. */
+    if (st.found.some(i => words[i][1].includes(g))) return note('You already found that one.');
+    /* Easy: a guess can fill either gap. Hard: you guess down the chain, but a guess that happens to be a later
+       word is still right and drops into its own slot (rare, and a nice surprise). */
     const next = nextHard();
-    const hit = mode === 'hard' ? (words[next][1].includes(g) ? next : undefined)
-      : hidden.find(i => !st.found.includes(i) && words[i][1].includes(g));
+    const hit = hidden.find(i => !st.found.includes(i) && words[i][1].includes(g));
     /* Hard shows the letter slots, so a guess of the wrong length is a slip, not a miss */
     if (hit === undefined && mode === 'hard' && g.length !== words[next][0].length) return note('The next word has ' + words[next][0].length + ' letters.');
     input.value = '';
@@ -119,11 +127,12 @@
       if (hidden.every(i => st.found.includes(i))) { st.done = true; st.won = true; }
     } else {
       st.wrong.push(g); st.log.push(false);
-      if (st.wrong.length >= MAX[mode]) st.done = true;
+      if (st.wrong.length >= (st.max || MAX[mode])) st.done = true;
       else note('"' + g + '" is not in the chain.');
     }
     keep();
     render(hit);
+    if (mode === 'hard' && hit !== undefined && hit !== next && !st.done) note('Not the next word, but it is in the chain!');
     if (!st.done) input.focus();
   });
 
@@ -135,9 +144,39 @@
     keep(); render();
   });
 
-  const switchTo = m => { if (m === mode) return; setup(m); save('fitspivot2-mode', m); $('#note').textContent = ''; render(); };
-  $('#mode-easy').onclick = () => switchTo('easy');
-  $('#mode-hard').onclick = () => switchTo('hard');
+  const switchTo = m => { setup(m); save('fitspivot2-mode', m); $('#note').textContent = ''; render(); };
+  $('#mode-hard').onclick = () => {
+    if (mode === 'hard') return;
+    if (hardLocked()) { save('fitspivot2-mode', 'hard'); return toast('Easy showed today\'s last word. Hard opens again tomorrow.'); }
+    switchTo('hard');
+  };
+  /* Hard to Easy mid-game: ask first. The Hard game ends; found words and hints carry over to Easy, and Easy
+     gives fresh misses by the middle words still missing: 4 for two, 2 for one. With only the last word left,
+     Easy would show it, so the switch ends the day as a loss. */
+  const ds = $('#dlg-switch');
+  const mid = i => i === 1 || i === 2;
+  const easyMisses = () => ({ 2: 4, 1: 2, 0: 0 })[[1, 2].filter(i => !st.found.includes(i)).length];
+  $('#mode-easy').onclick = () => {
+    if (mode === 'easy') return;
+    if (st.done) return switchTo('easy');
+    const n = easyMisses();
+    $('#switch-text').textContent = n
+      ? 'Easy shows the last word, so today\'s Hard game ends here and Hard stays closed until tomorrow. Words you\'ve found carry over, and you get ' + n + ' misses in Easy.'
+      : 'You only have the last word left, and Easy shows it. Switching now ends today\'s game as a loss.';
+    $('#switch-go').textContent = n ? 'Switch to Easy' : 'Give up';
+    ds.showModal();
+  };
+  $('#switch-stay').onclick = () => ds.close();
+  $('#switch-go').onclick = () => {
+    ds.close();
+    const h = st, n = easyMisses();
+    if (!stateOf('easy')) {
+      save('fitspivot2-easy' + sfx, { day, found: h.found.filter(mid), log: h.log.slice(), wrong: h.wrong.slice(),
+        max: h.wrong.length + n, hints: h.hints.filter(mid), done: n === 0, won: false });
+    }
+    h.done = true; h.quit = true; save(key, h);                        // today's Hard game is over, and stays closed
+    switchTo('easy');
+  };
 
   $('#btn-help').onclick = () => $('#dlg-help').showModal();
   $('#help-close').onclick = () => $('#dlg-help').close();
