@@ -1,7 +1,7 @@
 {
-  "name": "Fits — crack the secret rule",
-  "short_name": "Fits",
-  "description": "One secret rule a day. Six moves to find it.",
+  "name": "Pivot — the daily word chain",
+  "short_name": "Pivot",
+  "description": "Four words in a chain. Find the missing links, once a day.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,7 +11,7 @@
   "categories": [
     "games",
     "puzzle",
-    "education"
+    "word"
   ],
   "icons": [
     {

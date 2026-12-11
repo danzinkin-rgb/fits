@@ -1,8 +1,8 @@
 {
   "name": "fits-app",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Android and iPhone wrapper for Fits (https://playfits.app)",
+  "description": "Android and iPhone wrapper for Pivot (https://playfits.app)",
   "scripts": {
     "www": "node build-www.js",
     "android:sync": "node build-www.js && cap sync android",

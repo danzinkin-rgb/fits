@@ -2,7 +2,7 @@
    The service worker is left out: the app's files are already on the device. Usage: node build-www.js */
 const fs = require('fs'), path = require('path');
 const root = __dirname, out = path.join(__dirname, 'www');
-const FILES = ['index.html', 'style.css', 'app.js', 'rules.js', 'config.js', 'words.txt', 'privacy.html', 'manifest.webmanifest', 'icon.svg'];
+const FILES = ['index.html', 'style.css', 'app.js', 'puzzles.js', 'config.js', 'privacy.html', 'manifest.webmanifest', 'icon.svg'];
 const ICONS = ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 
 fs.rmSync(out, { recursive: true, force: true });
@@ -12,7 +12,6 @@ for (const f of ICONS) fs.copyFileSync(path.join(root, 'icons', f), path.join(ou
 
 /* AdSense is not allowed inside apps: take the website's ad tag out of the app's copy of the page */
 const page = path.join(out, 'index.html');
-/* the guide pages are website-only: take their links out of the app's copy too */
 fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace(/<script[^>]*adsbygoogle\.js[^>]*><\/script>\s*/g, '').replace(/<!--WEB-->[\s\S]*?<!--\/WEB-->\s*/g, ''));
 
 /* Store builds show live ads: `node build-www.js --release` switches the sample-ad flag off in the app's copy only. */

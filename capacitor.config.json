@@ -1,6 +1,6 @@
 {
   "appId": "uk.co.zinkin.fits",
-  "appName": "Fits",
+  "appName": "Pivot",
   "webDir": "www",
   "ios": {
     "contentInset": "never",

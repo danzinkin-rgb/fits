@@ -3,13 +3,15 @@ const zlib = require('zlib'), fs = require('fs'), path = require('path');
 const SS = 6; // 6x6 supersampling
 const BG = [0x5b, 0x3d, 0xf5];
 const hex = h => [h >> 16 & 255, h >> 8 & 255, h & 255];
+/* Pivot: a chain of four words zig-zagging, the last one green (the answer). Later shapes paint over earlier ones. */
+const PTS = [[136, 332], [214, 180], [298, 332], [376, 180]];
 const circles = [
-  { cx: 186, cy: 256, r: 92, c: hex(0xdff3e9) },
-  { cx: 346, cy: 256, r: 72, c: hex(0xfbe3dc) },
+  ...PTS.slice(0, 3).map(([cx, cy]) => ({ cx, cy, r: 46, c: hex(0xfffdf8) })),
+  { cx: 376, cy: 180, r: 46, c: hex(0xdff3e9) },
+  { cx: 376, cy: 180, r: 20, c: hex(0x17936a) },
 ];
 const strokes = [
-  { hw: 13, c: hex(0x17936a), segs: [[142, 258, 174, 290], [174, 290, 232, 224]] },
-  { hw: 12, c: hex(0xd9482f), segs: [[320, 230, 372, 282], [372, 230, 320, 282]] },
+  { hw: 14, c: hex(0xb9adff), segs: PTS.slice(1).map((p, i) => [...PTS[i], ...p]) },
 ];
 function distSeg(px, py, x1, y1, x2, y2) {
   const dx = x2 - x1, dy = y2 - y1;
@@ -17,16 +19,10 @@ function distSeg(px, py, x1, y1, x2, y2) {
   t = Math.max(0, Math.min(1, t));
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }
-function colourAt(x, y) { // design coordinates
+function sample(x, y) { // design coordinates: background, then the links, then the dots
   let col = BG;
-  for (const k of circles) if (Math.hypot(x - k.cx, y - k.cy) <= k.r) col = k.c; // circles
-  return col;
-}
-function sample(x, y) {
-  let col = colourAt(x, y);
-  for (const s of strokes)
-    for (const g of s.segs)
-      if (distSeg(x, y, g[0], g[1], g[2], g[3]) <= s.hw) { col = s.c; break; }
+  for (const st of strokes) for (const g of st.segs) if (distSeg(x, y, g[0], g[1], g[2], g[3]) <= st.hw) { col = st.c; break; }
+  for (const k of circles) if (Math.hypot(x - k.cx, y - k.cy) <= k.r) col = k.c;
   return col;
 }
 // scale: output pixels per design unit; contentHeightPx overrides if given
@@ -62,14 +58,14 @@ function png(W, H, raw) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr),
     chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
-// Content (circles) spans 184 design units vertically (256 +/- 92).
+// Content spans 244 design units vertically (134 to 378).
 const jobs = [
   ['icon-192.png', 192, 192, 192 / 512],
   ['icon-512.png', 512, 512, 1],
   ['icon-maskable-512.png', 512, 512, 0.7],
   ['apple-touch-icon.png', 180, 180, 180 / 512],
   ['favicon-32.png', 32, 32, 32 / 512],
-  ['og-image.png', 1200, 630, 380 / 184],
+  ['og-image.png', 1200, 630, 380 / 244],
 ];
 if (require.main === module) for (const [name, W, H, s] of jobs) {
   fs.writeFileSync(path.join(__dirname, name), png(W, H, render(W, H, s)));

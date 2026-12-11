@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#5b3df5"/>
-  <circle cx="186" cy="256" r="92" fill="#dff3e9"/>
-  <path d="M142 258l32 32 58-66" fill="none" stroke="#17936a" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="346" cy="256" r="72" fill="#fbe3dc"/>
-  <path d="M320 230l52 52m0-52l-52 52" fill="none" stroke="#d9482f" stroke-width="24" stroke-linecap="round"/>
+  <polyline points="136,332 214,180 298,332 376,180" fill="none" stroke="#b9adff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="136" cy="332" r="46" fill="#fffdf8"/>
+  <circle cx="214" cy="180" r="46" fill="#fffdf8"/>
+  <circle cx="298" cy="332" r="46" fill="#fffdf8"/>
+  <circle cx="376" cy="180" r="46" fill="#dff3e9"/>
+  <circle cx="376" cy="180" r="20" fill="#17936a"/>
 </svg>
