@@ -143,8 +143,8 @@
     popping: false,
     push(state) { try { history.pushState(state, ''); } catch (e) { /* not allowed here */ } },
     dialog(d) {
-      d.showModal = function () { HTMLDialogElement.prototype.showModal.call(this); Nav.push({ dlg: this.id }); };
-      d.addEventListener('close', () => { if (history.state && history.state.dlg === d.id) history.back(); });
+      d.showModal = function () { HTMLDialogElement.prototype.showModal.call(this); Nav.push({ dlg: this.id }); Ads.cover(); };
+      d.addEventListener('close', () => { Ads.cover(); if (history.state && history.state.dlg === d.id) history.back(); });
     },
     mode(mode) {
       if (mode === 'daily' || Nav.popping) return;
@@ -351,7 +351,7 @@
       return consent.canRequestAds !== false;
     } catch (e) { return false; }
   })();
-  let amBanner = false, amInter = null;
+  let amBanner = false, amInter = null, amHidden = false, toastOn = false;
 
   const Ads = {
     /* In the apps: the same opt-in question, then an AdMob rewarded ad. The reward is given if the ad was watched
@@ -411,10 +411,18 @@
       if (!amIds || show === amBanner) return;
       amBanner = show;
       try {
-        if (!show) { await am('removeBanner'); document.body.style.paddingBottom = ''; return; }
+        if (!show) { amHidden = false; await am('removeBanner'); document.body.style.paddingBottom = ''; return; }
         if (!(await amReady) || !amBanner) { amBanner = false; return; }
         await am('showBanner', { adId: amIds.banner, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: amTest });
       } catch (e) { amBanner = false; }
+    },
+    /* The native banner floats above the page, so it hides while a dialog or toast is showing and comes back after. */
+    cover() {
+      if (!amBanner) return;
+      const hide = !!document.querySelector('dialog[open]') || toastOn;
+      if (hide === amHidden) return;
+      amHidden = hide;
+      am(hide ? 'hideBanner' : 'resumeBanner').catch(() => {});
     },
     /* Resolves true when the player may have the reward. what: words that finish "Watch a short ad to ...". */
     rewarded(what) {
@@ -728,7 +736,7 @@
   function fail(t) { say(t); shake($('#probe-form')); if (navigator.vibrate) navigator.vibrate(60); return false; }
   function shake(node) { node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake'); }
   let toastTimer;
-  function toast(t) { const n = $('#toast'); n.textContent = t; n.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => n.classList.remove('show'), 2200); }
+  function toast(t) { const n = $('#toast'); n.textContent = t; n.classList.add('show'); toastOn = true; Ads.cover(); clearTimeout(toastTimer); toastTimer = setTimeout(() => { n.classList.remove('show'); toastOn = false; Ads.cover(); }, 2200); }
   function confetti() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const box = $('#confetti'), colors = ['#5b3df5', '#17936a', '#d9482f', '#f2a900'];

@@ -12,7 +12,8 @@ for (const f of ICONS) fs.copyFileSync(path.join(root, 'icons', f), path.join(ou
 
 /* AdSense is not allowed inside apps: take the website's ad tag out of the app's copy of the page */
 const page = path.join(out, 'index.html');
-fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace(/<script[^>]*adsbygoogle\.js[^>]*><\/script>\s*/g, ''));
+/* the guide pages are website-only: take their links out of the app's copy too */
+fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace(/<script[^>]*adsbygoogle\.js[^>]*><\/script>\s*/g, '').replace(/<!--WEB-->[\s\S]*?<!--\/WEB-->\s*/g, ''));
 
 /* Store builds show live ads: `node build-www.js --release` switches the sample-ad flag off in the app's copy only. */
 if (process.argv.includes('--release')) {
