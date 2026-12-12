@@ -17,8 +17,9 @@ fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace(/<script[^>]*adsbyg
 /* Store builds show live ads: `node build-www.js --release` switches the sample-ad flag off in the app's copy only. */
 if (process.argv.includes('--release')) {
   const cfg = path.join(out, 'config.js'), txt = fs.readFileSync(cfg, 'utf8');
-  if (!/admobTest: true/.test(txt)) { console.error('admobTest flag not found in config.js'); process.exit(1); }
-  fs.writeFileSync(cfg, txt.replace('admobTest: true', 'admobTest: false'));
+  const flag = /^(\s*)admobTest: true,/m;   // the setting itself, not the mention in the comment above it
+  if (!flag.test(txt)) { console.error('admobTest flag not found in config.js'); process.exit(1); }
+  fs.writeFileSync(cfg, txt.replace(flag, '$1admobTest: false,'));
   console.log('release build: live ads');
 }
 
