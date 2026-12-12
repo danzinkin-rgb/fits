@@ -2,6 +2,7 @@
      Play phone (1080x1920) and feature graphic:  node store/shots.js
      iPhone 6.9-inch (1320x2868):                 IOS=1 node store/shots.js
      iPad 13-inch (2064x2752):                    IPAD=1 node store/shots.js
+     iPhone 6.3-inch (1206x2622), the size the App Store listing uses: IOS=63 node store/shots.js
    Needs Playwright (borrowed from ../CityRunner2/node_modules, read only). Analytics and ad requests are blocked,
    and every shot starts from fresh storage. */
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -16,9 +17,10 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
 });
 const VIEW = IPAD ? { viewport: { width: 1032, height: 1376 }, deviceScaleFactor: 2 }
+  : process.env.IOS === '63' ? { viewport: { width: 402, height: 874 }, deviceScaleFactor: 3 }
   : IOS ? { viewport: { width: 440, height: 956 }, deviceScaleFactor: 3 }
   : { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3 };
-const prefix = IPAD ? 'ipad-' : IOS ? 'ios-' : 'play-';
+const prefix = IPAD ? 'ipad-' : process.env.IOS === '63' ? 'ios63-' : IOS ? 'ios-' : 'play-';
 
 (async () => {
   await new Promise(ok => server.listen(8123, ok));

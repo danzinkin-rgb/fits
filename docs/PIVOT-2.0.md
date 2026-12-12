@@ -43,7 +43,7 @@ In App Store Connect, add version 2.0:
 - **Description:** see the draft below.
 - **What's New:** Fits is now Pivot, a daily word chain. Each word links to the next by a common phrase or a
   second meaning. Find the missing links in Easy or Hard.
-- **Screenshots:** `IOS=1 node store/shots.js` (6.9-inch iPhone, 1320 x 2868) and `IPAD=1 node store/shots.js` (13-inch iPad, 2064 x 2752); files in `store/out/`.
+- **Screenshots:** `IOS=63 node store/shots.js` (6.3-inch iPhone, 1206 x 2622, the size the listing uses; `IOS=1` gives 6.9-inch) and `IPAD=1 node store/shots.js` (13-inch iPad, 2064 x 2752); files in `store/out/`.
 - **App Privacy:** unchanged. The same data types are collected (analytics, advertising data, and the optional
   rating comment).
 - **Review notes:** replace "crack the secret rule" with a short description of Pivot.
