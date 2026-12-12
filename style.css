@@ -134,3 +134,10 @@ body.typing .ad-bar { display: none; }
 
 /* tablets and large screens: scale the whole game up rather than leave a narrow column */
 @media (min-width: 900px) and (min-height: 1100px) { html { zoom: 1.5; } }
+
+/* How to play: three short lines, with the full rules folded away */
+.quick { margin: 0 0 14px; padding-left: 1.2em; line-height: 1.5; }
+.quick li { margin: 6px 0; }
+.more { margin: 0 0 16px; }
+.more summary { cursor: pointer; font-weight: 700; color: var(--accent, #5b3df5); padding: 6px 0; }
+.more[open] summary { margin-bottom: 4px; }

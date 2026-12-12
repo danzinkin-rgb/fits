@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pivot">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5785870881254475" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 <div class="app">
@@ -67,25 +67,24 @@
   <div class="dlg-body">
     <div class="logo dlg-logo">Pivot<span class="dot">.</span></div>
     <h2>How to play</h2>
-    <p>Each word links to the next: a common phrase, or the same word with another meaning.</p>
-    <p><em>Water › Plant › Factory › Products</em>: you water a plant, a plant is also a factory, factories make products.</p>
-    <p>A link can run either way round: <em>Shoe › Horn</em> is a shoehorn, and <em>Horn › Africa</em> is the Horn of Africa.</p>
-    <p><strong>Easy:</strong> you see both ends. Find the two words in between, in any order. 5 misses allowed.</p>
-    <p><strong>Hard:</strong> you see only the first word and the letter count of the rest. Find the words in order (a later word guessed early still counts). 8 misses allowed; a guess with the wrong number of letters does not count.</p>
-    <p>Stuck? Tap <strong>Hint</strong> on the word you are stuck on.</p>
-    <p class="small">Easy shows the last word, so switching from Hard to Easy ends that day's Hard game. A new chain arrives every midnight.</p>
+    <ul class="quick">
+      <li>Each word links to the next: <em>Water › Plant › Factory › Products</em>.</li>
+      <li><strong>Easy:</strong> find the two middle words.</li>
+      <li><strong>Hard:</strong> find every word, in order.</li>
+    </ul>
+    <details class="more">
+      <summary>Detailed rules</summary>
+      <p>A link is a common phrase, or the same word with another meaning: you water a plant, a plant is also a factory, factories make products.</p>
+      <p>A link can run either way round: <em>Shoe › Horn</em> is a shoehorn, and <em>Horn › Africa</em> is the Horn of Africa.</p>
+      <p><strong>Easy:</strong> you see both ends. Find the two words in between, in any order. 5 misses allowed.</p>
+      <p><strong>Hard:</strong> you see only the first word and the letter count of the rest. Find the words in order (a later word guessed early still counts). 8 misses allowed; a guess with the wrong number of letters does not count.</p>
+      <p>Stuck? Tap <strong>Hint</strong> on the word you are stuck on.</p>
+      <p class="small">Easy shows the last word, so after your first day, once you have seen a puzzle in Easy, Hard waits until tomorrow. A new chain arrives every midnight.</p>
+    </details>
     <button class="go wide" data-close>Close</button>
   </div>
 </dialog>
 
-<dialog id="dlg-mode">
-  <div class="dlg-body choose">
-    <h2>Think you know your words?</h2>
-    <p>Easy shows both ends of the chain. Hard shows only where it starts. You can drop from Hard to Easy, but once you have seen the Easy board, Hard waits until tomorrow.</p>
-    <button class="go wide hard" id="pick-hard">Go Hard</button>
-    <button class="go wide easy" id="pick-easy">Go Easy</button>
-  </div>
-</dialog>
 
 <dialog id="dlg-switch">
   <div class="dlg-body choose">
@@ -154,8 +153,8 @@
   </div>
 </dialog>
 
-<script src="config.js?v=32"></script>
-<script src="puzzles.js?v=32"></script>
-<script src="app.js?v=32"></script>
+<script src="config.js?v=34"></script>
+<script src="puzzles.js?v=34"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>

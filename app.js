@@ -36,7 +36,15 @@
   let day, words, start, mode, key, st, hidden, sfx, past;
   const stateOf = m => { const s = load(m + sfx, null); return s && s.day === day ? s : null; };
   const easySeen = () => load('easyseen' + sfx, null) === day;
-  const hardLocked = () => { const h = stateOf('hard') || {}; return easySeen() && !(h.done && !h.quit); };
+  /* Easy shows the last word, so once a player has seen today's Easy board, Hard closes until tomorrow.
+     Leaving Hard for Easy closes it too. On a player's first day Easy to Hard is always open, because new
+     players start on Easy. */
+  const hardLocked = () => {
+    const h = stateOf('hard') || {};
+    if (h.done && !h.quit) return false;
+    if (h.quit) return true;
+    return day !== db.firstDay && easySeen();
+  };
   const keep = () => save(key, st);
   const nextHard = () => hidden.find(i => !st.found.includes(i));     // Hard: the word being guessed now
 
@@ -192,7 +200,7 @@
   const switchTo = m => { setup(m); save('mode', m); note(''); render(); Track.send('mode_switch', gp()); };
   $('#mode-hard').onclick = () => {
     if (mode === 'hard') return;
-    if (hardLocked()) { save('mode', 'hard'); return toast('Easy showed this puzzle\'s last word. Hard opens again tomorrow.'); }
+    if (hardLocked()) { save('mode', 'hard'); return toast('Easy showed today\'s last word, so Hard opens again tomorrow.'); }
     switchTo('hard');
   };
   /* Hard to Easy mid-game: ask first. The Hard game ends; found words and hints carry over, and Easy gives fresh
@@ -415,14 +423,9 @@
   $('#menu-today').onclick = () => { $('#dlg-menu').close(); open(today(), load('mode', mode)); };
   $('#menu-past').onclick = () => { $('#dlg-menu').close(); renderPast(); $('#dlg-past').showModal(); };
   $('#menu-rate').onclick = () => { $('#dlg-menu').close(); openRating('menu'); };
-  const dm = $('#dlg-mode');
-  dm.addEventListener('cancel', e => e.preventDefault());
-  const pick = m => { save('mode', m); dm.close(); open(day, m); if (!load('seen', false)) { save('seen', true); $('#dlg-help').showModal(); } };
-  $('#pick-hard').onclick = () => pick('hard');
-  $('#pick-easy').onclick = () => pick('easy');
   document.querySelectorAll('dialog').forEach(d => {
     d.querySelectorAll('[data-close]').forEach(b => b.onclick = () => d.close());
-    if (d.id !== 'dlg-ad' && d.id !== 'dlg-mode') d.addEventListener('click', e => { if (e.target === d) d.close(); });
+    if (d.id !== 'dlg-ad') d.addEventListener('click', e => { if (e.target === d) d.close(); });
     const show = d.showModal;
     d.showModal = function () { show.call(this); this.scrollTop = 0; Ads.cover(); };   // open at the top, not at the focused Close button
     d.addEventListener('close', () => Ads.cover());
@@ -437,8 +440,8 @@
   if (db.firstDay == null) { db.firstDay = today(); persist(); }
   const chosen = load('mode', null);
   Track.send('app_open', { first_visit: !valid(chosen) });
-  open(preview !== null ? preview : today(), valid(chosen) ? chosen : 'hard');   // behind the first-open dialog, Hard shows nothing away
-  if (!valid(chosen)) dm.showModal();
+  open(preview !== null ? preview : today(), valid(chosen) ? chosen : 'easy');   // new players start on Easy
+  if (!load('seen', false)) { save('seen', true); $('#dlg-help').showModal(); }
   Ads.banner();
 
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {});
