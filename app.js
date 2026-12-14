@@ -10,6 +10,7 @@
   const C = window.PIVOT_CHAINS;
   const CFG = Object.assign({ adsenseClient: '', adsenseBannerSlot: '', rewardedAds: false, posthogKey: '', posthogHost: 'https://eu.i.posthog.com' }, window.FITS_CONFIG || {});
   const CAP = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? window.Capacitor : null;
+  const STORE = CAP ? { ios: 'https://apps.apple.com/app/id6834337603?action=write-review', android: 'https://play.google.com/store/apps/details?id=uk.co.zinkin.fits' }[CAP.getPlatform()] : null;
   const TOUCH = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   const VERSION = '2.0';
   const MAX = { easy: 5, hard: 8 };
@@ -114,10 +115,10 @@
       res.innerHTML = '<h2>' + (st.won ? (st.wrong.length ? 'Solved with ' + st.wrong.length + ' miss' + (st.wrong.length === 1 ? '' : 'es') : 'Perfect chain!') : 'Not this time') + '</h2>' +
         '<p class="why">' + words.map(w => esc(w[0])).join(' › ') + '</p>' +
         '<button class="go wide" id="btn-share">Share</button>' +
-        (Track.on && !db.rated ? '<button class="go wide easy" id="btn-rate">Rate Pivot</button>' : '') +
+        (STORE && db.storeRated == null ? '<button class="go wide easy" id="btn-rate">Rate Pivot</button>' : '') +
         '<p class="next" id="next"></p>';
       $('#btn-share').onclick = share;
-      if ($('#btn-rate')) $('#btn-rate').onclick = () => openRating('result');
+      if ($('#btn-rate')) $('#btn-rate').onclick = () => rateInStore('result');
       tick();
     }
     Ads.banner(st.done);
@@ -154,7 +155,7 @@
       else s.streak = 0;
       persist();
     }
-    render(); maybeAskRating();
+    render();
   }
 
   $('#guess-form').addEventListener('submit', e => {
@@ -398,36 +399,35 @@
   });
   $('#back-today').onclick = () => open(today(), load('mode', mode));
 
-  /* ---------- rating ----------
-     Asked after a finished daily puzzle, at most once a week, and never again once the player has rated. */
-  let rateStars = 0;
-  function drawStars() { document.querySelectorAll('#rate-stars button').forEach((b, i) => { b.classList.toggle('on', i < rateStars); b.setAttribute('aria-pressed', i < rateStars); }); }
-  function openRating(source) {
-    rateStars = 0; drawStars();
-    $('#rate-more').hidden = true; $('#rate-text').value = '';
-    $('#dlg-rate').showModal();
-    Track.send('rating_shown', { source });
+  /* ---------- rating and feedback ----------
+     Apps: "Rate Pivot" opens the store's review page, only when the player chooses it (Apple does not allow
+     our own rating pop-ups). Feedback is a short message sent with the play data, on every platform. */
+  function rateInStore(source) {
+    Track.send('store_rating_opened', { source });
+    db.storeRated = today(); persist();
+    window.open(STORE, '_blank');
+    render();
   }
-  function maybeAskRating() {
-    if (!Track.on || db.rated || past || preview !== null) return;
-    if (db.rateAsked != null && today() - db.rateAsked < 7) return;
-    setTimeout(() => { if (!document.querySelector('dialog[open]')) { db.rateAsked = today(); persist(); openRating('after_game'); } }, 1800);
-  }
-  document.querySelectorAll('#rate-stars button').forEach((b, i) => b.onclick = () => { rateStars = i + 1; drawStars(); $('#rate-more').hidden = false; });
-  $('#rate-send').onclick = () => {
-    Track.send('rating', { stars: rateStars, comment: $('#rate-text').value.trim().slice(0, 500), puzzle: day + 1 });
-    db.rated = { stars: rateStars, day: today() }; persist();
-    $('#dlg-rate').close(); toast('Thank you for the rating'); render();
+  $('#fb-send').onclick = () => {
+    const text = $('#fb-text').value.trim().slice(0, 500);
+    $('#dlg-feedback').close();
+    if (!text) return;
+    Track.send('feedback', { comment: text, puzzle: day + 1 });
+    toast('Thanks for the feedback');
   };
-  $('#rate-later').onclick = () => { db.rateAsked = today(); persist(); $('#dlg-rate').close(); Track.send('rating_dismissed'); };
 
   /* ---------- menus and dialogs ---------- */
   $('#btn-help').onclick = () => { $('#dlg-help').showModal(); Track.send('help_opened'); };
   $('#btn-stats').onclick = () => { renderStats(); $('#dlg-stats').showModal(); };
-  $('#btn-menu').onclick = () => { $('#menu-rate').hidden = !Track.on; $('#dlg-menu').showModal(); };
+  $('#btn-menu').onclick = () => {
+    $('#menu-rate').hidden = !STORE; $('#menu-feedback').hidden = !Track.on;
+    $('#menu-rate-where').textContent = CAP && CAP.getPlatform() === 'ios' ? 'Leave a rating on the App Store' : 'Leave a rating on Google Play';
+    $('#dlg-menu').showModal();
+  };
   $('#menu-today').onclick = () => { $('#dlg-menu').close(); open(today(), load('mode', mode)); };
   $('#menu-past').onclick = () => { $('#dlg-menu').close(); renderPast(); $('#dlg-past').showModal(); };
-  $('#menu-rate').onclick = () => { $('#dlg-menu').close(); openRating('menu'); };
+  $('#menu-rate').onclick = () => { $('#dlg-menu').close(); rateInStore('menu'); };
+  $('#menu-feedback').onclick = () => { $('#dlg-menu').close(); $('#fb-text').value = ''; $('#dlg-feedback').showModal(); Track.send('feedback_opened'); };
   document.querySelectorAll('dialog').forEach(d => {
     d.querySelectorAll('[data-close]').forEach(b => b.onclick = () => d.close());
     if (d.id !== 'dlg-ad') d.addEventListener('click', e => { if (e.target === d) d.close(); });

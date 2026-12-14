@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pivot">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5785870881254475" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 </head>
 <body>
 <div class="app">
@@ -114,7 +114,8 @@
     <h2>Menu</h2>
     <button class="menu-item" id="menu-today"><b>Today's puzzle</b><span>One chain a day, the same for everyone</span></button>
     <button class="menu-item" id="menu-past"><b>Past puzzles</b><span>Catch up on chains you missed</span></button>
-    <button class="menu-item" id="menu-rate" hidden><b>Rate Pivot<span class="dot">.</span></b><span>Tell us what works and what does not</span></button>
+    <button class="menu-item" id="menu-rate" hidden><b>Rate Pivot</b><span id="menu-rate-where">Leave a rating in the store</span></button>
+    <button class="menu-item" id="menu-feedback" hidden><b>Send feedback</b><span>Tell us what works and what does not</span></button>
     <p class="small center"><a href="privacy.html">Privacy</a></p>
     <button class="go wide easy" data-close>Close</button>
   </div>
@@ -137,24 +138,18 @@
   </div>
 </dialog>
 
-<dialog id="dlg-rate">
-  <div class="dlg-body choose">
-    <div class="logo dlg-logo">Pivot<span class="dot">.</span></div>
-    <h2>Enjoying it so far?</h2>
-    <p class="small">Tap a star to rate the game.</p>
-    <div class="rate-stars" id="rate-stars" role="group" aria-label="Rating">
-      <button aria-label="1 star">★</button><button aria-label="2 stars">★</button><button aria-label="3 stars">★</button><button aria-label="4 stars">★</button><button aria-label="5 stars">★</button>
-    </div>
-    <div id="rate-more" hidden>
-      <textarea id="rate-text" maxlength="500" rows="3" placeholder="Anything we should change? (optional)"></textarea>
-      <button class="go wide" id="rate-send">Send</button>
-    </div>
-    <button class="go wide easy" id="rate-later">Not now</button>
+<dialog id="dlg-feedback">
+  <div class="dlg-body">
+    <h2>Send feedback</h2>
+    <p class="small">What works, what doesn't, or an answer you think should count.</p>
+    <textarea id="fb-text" maxlength="500" rows="4" placeholder="Your feedback"></textarea>
+    <button class="go wide" id="fb-send">Send</button>
+    <button class="go wide easy" data-close>Cancel</button>
   </div>
 </dialog>
 
-<script src="config.js?v=35"></script>
-<script src="puzzles.js?v=35"></script>
-<script src="app.js?v=35"></script>
+<script src="config.js?v=36"></script>
+<script src="puzzles.js?v=36"></script>
+<script src="app.js?v=36"></script>
 </body>
 </html>

@@ -45,7 +45,7 @@ In App Store Connect, add version 2.0:
   second meaning. Find the missing links in Easy or Hard.
 - **Screenshots:** `IOS=63 node store/shots.js` (6.3-inch iPhone, 1206 x 2622, the size the listing uses; `IOS=1` gives 6.9-inch) and `IPAD=1 node store/shots.js` (13-inch iPad, 2064 x 2752); files in `store/out/`.
 - **App Privacy:** unchanged. The same data types are collected (analytics, advertising data, and the optional
-  rating comment).
+  feedback message).
 - **Review notes:** replace "crack the secret rule" with a short description of Pivot.
 
 ## 3. Android (closed testing)
@@ -77,7 +77,7 @@ new personal developer account can publish. The test currently has fewer than 12
 - **AdSense approval:** content pages help approval. The old guide pages described the rule game and were removed;
   a short Pivot guide page (how to play, kinds of link, examples) would replace them.
 - **PostHog:** events now carry `game: "pivot"` and `app_version: "2.0"`. Event names: `app_open`, `puzzle_open`,
-  `guess`, `hint`, `mode_switch`, `puzzle_end`, `share`, `rating_shown`, `rating`, `rating_dismissed`, `ad_shown`.
+  `guess`, `hint`, `mode_switch`, `puzzle_end`, `share`, `store_rating_opened`, `feedback_opened`, `feedback`, `ad_shown` (format `result`). Version 2.0 also sent `rating_shown`, `rating`, `rating_dismissed`.
   Dashboards built on the old game's events need new insights.
 
 ## Draft description
