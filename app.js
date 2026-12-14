@@ -67,16 +67,15 @@
     setup(m);
     $('#note').textContent = '';
     render();
-    if (!st.done) Ads.loadInterstitial();
     Track.send('puzzle_open', gp());
   }
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const note = m => { $('#note').textContent = m; };
-  let toastTimer, toastOn = false;
+  let toastTimer;
   function toast(m) {
-    const t = $('#toast'); t.textContent = m; t.classList.add('show'); toastOn = true; Ads.cover();
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.remove('show'); toastOn = false; Ads.cover(); }, 2200);
+    const t = $('#toast'); t.textContent = m; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.remove('show'); }, 2200);
   }
 
   function render(fresh) {
@@ -121,6 +120,7 @@
       if ($('#btn-rate')) $('#btn-rate').onclick = () => openRating('result');
       tick();
     }
+    Ads.banner(st.done);
   }
 
   function tick() {
@@ -154,8 +154,7 @@
       else s.streak = 0;
       persist();
     }
-    const reveal = () => { render(); maybeAskRating(); };
-    Ads.interstitial().then(shown => { if (shown) Track.send('ad_shown', Object.assign(gp(), { format: 'interstitial' })); reveal(); });
+    render(); maybeAskRating();
   }
 
   $('#guess-form').addEventListener('submit', e => {
@@ -233,9 +232,9 @@
 
   /* ---------- ads ----------
      Website: an AdSense banner in the bar at the foot of the screen, once config.js has a banner slot.
-     Apps: an AdMob banner in the same place, hidden while a dialog, a toast or the keyboard is up, and a full-screen
-     ad between the last guess and the result when one is ready (never waited for). Past puzzles in the apps ask to
-     play a short ad first. Any failure means no ad, never a blocked game. */
+     Apps: an AdMob banner at the foot of the screen, there all through play and hidden only while a dialog is up.
+     When the game ends it swaps for a bigger ad (300x250) under the result. Past puzzles in the apps ask to play a
+     short ad first. Any failure means no ad, never a blocked game. */
   const adsOn = /^ca-pub-\d+$/.test(CFG.adsenseClient) && !window.Capacitor;
   const amIds = CAP && CFG.admob ? CFG.admob[CAP.getPlatform()] : null;
   const amTest = CFG.admobTest !== false;
@@ -255,17 +254,35 @@
       return consent.canRequestAds !== false;
     } catch (e) { return false; }
   })();
-  let amBanner = false, amHidden = false, amInter = null, typing = false;
+  let amSize = null, amWant = null, amBusy = false, amHeard = false, amHidden = false, adH = 0, typing = false;
+  const SMALL = 'ADAPTIVE_BANNER', BIG = 'MEDIUM_RECTANGLE';
   const Ads = {
-    async banner() {
+    /* big: the game is over, so show the larger ad under the result */
+    async banner(big) {
       if (amIds) {
-        if (amBanner) return;
-        amBanner = true;
+        amWant = big ? BIG : SMALL;
+        if (amBusy || amSize === amWant) return;
+        amBusy = true;
         try {
-          if (!(await amReady)) { amBanner = false; return; }
-          CAP.addListener('AdMob', 'bannerAdSizeChanged', s => { document.body.style.paddingBottom = (s && s.height ? s.height : 0) + 'px'; });
-          await am('showBanner', { adId: amIds.banner, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: amTest });
-        } catch (e) { amBanner = false; }
+          if (!(await amReady)) return;
+          if (!amHeard) {
+            amHeard = true;
+            CAP.addListener('AdMob', 'bannerAdSizeChanged', s => {
+              adH = s && s.height ? s.height : 0;
+              document.body.style.paddingBottom = adH + 'px';
+              document.documentElement.style.setProperty('--ad-h', adH + 'px');
+              if (amSize === BIG && st.done) requestAnimationFrame(() => $('#result').scrollIntoView({ block: 'start', behavior: 'smooth' }));
+            });
+          }
+          while (amSize !== amWant) {
+            const size = amWant;
+            if (amSize) await am('removeBanner').catch(() => {});
+            amSize = size; amHidden = false;
+            await am('showBanner', { adId: amIds.banner, adSize: size, position: 'BOTTOM_CENTER', margin: 0, isTesting: amTest });
+            if (size === BIG) Track.send('ad_shown', Object.assign(gp(), { format: 'result' }));
+          }
+          Ads.cover();
+        } catch (e) { amSize = null; } finally { amBusy = false; }
         return;
       }
       const box = $('#ad-bar');
@@ -280,32 +297,11 @@
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* ad blocked */ }
     },
     cover() {
-      if (!amBanner) return;
-      const hide = !!document.querySelector('dialog[open]') || toastOn || typing;
+      if (!amSize) return;
+      const hide = !!document.querySelector('dialog[open]');
       if (hide === amHidden) return;
       amHidden = hide;
       am(hide ? 'hideBanner' : 'resumeBanner').catch(() => {});
-    },
-    async loadInterstitial() {
-      if (!amIds || !amIds.interstitial || amInter) return;
-      amInter = 'loading';
-      try {
-        if (!(await amReady)) { amInter = null; return; }
-        await am('prepareInterstitial', { adId: amIds.interstitial, isTesting: amTest });
-        amInter = 'ready';
-      } catch (e) { amInter = null; }
-    },
-    interstitial() {
-      if (amInter !== 'ready') return Promise.resolve(false);
-      amInter = null;
-      return new Promise(resolve => {
-        let settled = false; const subs = [];
-        const done = ok => { if (settled) return; settled = true; subs.forEach(s => { try { s.remove(); } catch (e) { /* gone */ } }); resolve(ok); };
-        subs.push(CAP.addListener('AdMob', 'interstitialAdDismissed', () => done(true)));
-        subs.push(CAP.addListener('AdMob', 'interstitialAdFailedToShow', () => done(false)));
-        setTimeout(() => done(false), 60000);
-        am('showInterstitial').catch(() => done(false));
-      });
     },
     /* Resolves true when the player may go ahead: ad watched, or no ad available. Closing the ad early gives nothing. */
     rewarded(what) {
@@ -339,8 +335,17 @@
   };
   /* While typing on a phone the keyboard leaves little room: the banner steps aside. */
   if (TOUCH) {
-    $('#guess').addEventListener('focus', () => { typing = true; document.body.classList.add('typing'); Ads.cover(); });
-    $('#guess').addEventListener('blur', () => { typing = false; document.body.classList.remove('typing'); Ads.cover(); });
+    $('#guess').addEventListener('focus', () => {
+      typing = true; document.body.classList.add('typing');
+      /* keep the box clear of the app's banner once the keyboard has opened */
+      setTimeout(() => {
+        if (!typing || !adH) return;
+        const r = $('#guess').getBoundingClientRect(), h = window.visualViewport ? visualViewport.height : innerHeight;
+        const over = r.bottom - (h - adH - 8);
+        if (over > 0) scrollBy(0, over);
+      }, 400);
+    });
+    $('#guess').addEventListener('blur', () => { typing = false; document.body.classList.remove('typing'); });
   }
 
   /* ---------- play data ----------
@@ -442,7 +447,6 @@
   Track.send('app_open', { first_visit: !valid(chosen) });
   open(preview !== null ? preview : today(), valid(chosen) ? chosen : 'easy');   // new players start on Easy
   if (!load('seen', false)) { save('seen', true); $('#dlg-help').showModal(); }
-  Ads.banner();
 
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

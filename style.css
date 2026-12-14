@@ -119,7 +119,7 @@ dialog::backdrop { background: rgba(21, 20, 29, .55); }
 .rate-stars button.on { color: #f2a900; }
 #rate-text { width: 100%; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); padding: 10px; resize: vertical; }
 
-.toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: .2s; max-width: calc(100% - 28px); text-align: center; z-index: 10; }
+.toast { position: fixed; left: 50%; bottom: calc(max(80px, var(--ad-h, 0px) + 16px) + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: .2s; max-width: calc(100% - 28px); text-align: center; z-index: 10; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* website banner advert, fixed to the foot of the screen; the page gets room below so nothing sits under it */

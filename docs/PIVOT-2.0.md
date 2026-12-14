@@ -7,7 +7,7 @@ Already done in the repo:
 
 - App display name "Pivot" (`capacitor.config.json`, Android `strings.xml`, iOS `Info.plist`).
 - New icon and splash screens for both apps, drawn from `icons/make-icons.js`.
-- Version 2.0: Android `versionCode 2`, iOS `MARKETING_VERSION 2.0`, build 2.
+- Version 2.0: Android `versionCode 2`, iOS `MARKETING_VERSION 2.0`, build 2. Version 2.1 (ad changes): Android `versionCode 3`, iOS 2.1 build 3.
 
 Players of the old game lose their Fits streak and stats; Pivot starts fresh.
 
