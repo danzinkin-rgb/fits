@@ -22,6 +22,7 @@
   const today = () => { const n = new Date(); return Math.floor((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - EPOCH) / 864e5); };
   const q = new URLSearchParams(location.search);
   const preview = q.has('preview') ? +q.get('preview') : null;
+  const askDay = q.has('day') ? +q.get('day') : null;   // ?day=N (0-based) opens a past puzzle, as Past puzzles does: the answer pages link here
   const chainFor = d => C[((d % C.length) + C.length) % C.length];
   const dateOf = d => new Date(EPOCH + d * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
@@ -421,7 +422,6 @@
   $('#btn-stats').onclick = () => { renderStats(); $('#dlg-stats').showModal(); };
   $('#btn-menu').onclick = () => {
     $('#menu-rate').hidden = !STORE; $('#menu-feedback').hidden = !Track.on;
-    $('#menu-guide').hidden = $('#menu-guide-sep').hidden = !!CAP;   // the guide page is not in the apps
     $('#menu-rate-where').textContent = CAP && CAP.getPlatform() === 'ios' ? 'Leave a rating on the App Store' : 'Leave a rating on Google Play';
     $('#dlg-menu').showModal();
   };
@@ -446,7 +446,8 @@
   if (db.firstDay == null) { db.firstDay = today(); persist(); }
   const chosen = load('mode', null);
   Track.send('app_open', { first_visit: !valid(chosen) });
-  open(preview !== null ? preview : today(), valid(chosen) ? chosen : 'easy');   // new players start on Easy
+  const pastAsked = Number.isInteger(askDay) && askDay >= 0 && askDay < today() ? askDay : null;
+  open(preview !== null ? preview : pastAsked !== null ? pastAsked : today(), valid(chosen) ? chosen : 'easy');   // new players start on Easy
   if (!load('seen', false)) { save('seen', true); $('#dlg-help').showModal(); }
 
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {});

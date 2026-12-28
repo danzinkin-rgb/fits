@@ -16,6 +16,7 @@ tag `fits-rules-final`.
 | `puzzles.js` | The chains, written by hand. Puzzle 1 is 11 Dec 2026; the list repeats after the last chain. |
 | `config.js` | Launch settings: play data (PostHog), web ads (AdSense) and app ads (AdMob). |
 | `privacy.html`, `guide.html` | Privacy page, and the how-to-play guide (website only; also helps AdSense approval). |
+| `answers/` | One page per past chain (clues, answer, how each link works), made by `node tools/answers.js`. A chain gets a page two days after its date. `.github/workflows/answers.yml` runs it daily at 00:30 UTC and commits the result. Website only. |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Offline support and install-to-home-screen. |
 | `icons/make-icons.js` | Draws every icon from one design. `make-app-icons.js` and `make-ios-icons.js` do the app icons and splash screens. |
 | `build-www.js` | Copies the game into `www/` for the Android and iPhone apps (`npm run android:sync`, `npm run ios:sync`). |

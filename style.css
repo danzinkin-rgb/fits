@@ -138,3 +138,19 @@ body.typing .ad-bar { display: none; }
 .more { margin: 0 0 16px; }
 .more summary { cursor: pointer; font-weight: 700; color: var(--accent, #5b3df5); padding: 6px 0; }
 .more[open] summary { margin-bottom: 4px; }
+/* website-only text under the game, and the answer pages */
+.about-pivot { border-top: 2px solid var(--line); margin-top: 8px; }
+.about-pivot p, .answers p, .answers li { line-height: 1.6; }
+.page h3 { font-size: 17px; margin: 16px 0 4px; }
+.answers .chain-line { font-weight: 800; font-size: 19px; margin: 6px 0; }
+.answers .nav { display: flex; justify-content: space-between; gap: 12px; margin: 18px 0; }
+.answers ul.list { list-style: none; padding: 0; }
+.answers ul.list li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.answers .play-box { background: var(--card); border: 2px solid var(--line); border-radius: var(--r); padding: 4px 16px 8px; margin: 14px 0; text-align: center; }
+.answers .play-cta { display: inline-block; padding: 12px 22px; border-radius: 12px; background: var(--go); color: var(--go-ink) !important; text-decoration: none; font-weight: 800; }
+.answers .board { margin: 10px 0 6px; }
+.answers .board .ans { display: none; }
+.answers .board:not(.js) .ans, .answers .board .found .ans, .answers .board .shown .why { display: block; }
+.answers .board:not(.js) .letters, .answers .board .found .letters, .answers .board:not(.js) .pills { display: none; }
+.answers .board .why, .answers .board .hint-text, .answers .board .pills { margin: 4px 0 0; }
+.answers .board .pills .hint-btn { margin: 4px 3px 0; }
