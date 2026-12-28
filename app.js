@@ -140,12 +140,14 @@
   /* The shared message leads with the puzzle, so someone who has never heard of Pivot can try it from the message alone. */
   function shareText() {
     const hard = mode === 'hard', gaps = hidden.length;
+    const which = past || preview !== null ? 'Pivot #' + (day + 1) : "today's Pivot";
+    const marks = st.log.map(ok => ok ? '🟩' : '🟥').join('') + (st.hints.length ? ' 💡' + st.hints.length : '');
+    const opener = st.won ? 'I solved ' + which + (hard ? ' on Hard' : '') + ' ' + marks + '. Can you?'
+      : which.charAt(0).toUpperCase() + which.slice(1) + ' beat me ' + marks + '. Can you do it?';
     const chain = start + ' › ' + hidden.map(() => '?').join(' › ') + (hard ? '' : ' › ' + words[3][0]);
-    const ask = hard ? 'Can you find the next ' + gaps + ' words? Each one links to the word before.'
-      : 'Can you fill the ' + gaps + ' gaps? Each word links to the next.';
-    const result = 'Pivot #' + (day + 1) + (hard ? ' Hard' : '') + ': ' + (st.won ? 'solved' : 'beat me') + ' ' +
-      st.log.map(ok => ok ? '🟩' : '🟥').join('') + (st.hints.length ? ' 💡' + st.hints.length : '');
-    return chain + '\n' + ask + '\n\n' + result + '\nFree daily word puzzle: https://playfits.app';
+    const ask = hard ? 'Find the next ' + gaps + ' words. Each one links to the word before.'
+      : 'Fill the ' + gaps + ' gaps. Each word links to the next.';
+    return opener + '\n\n' + chain + '\n' + ask + '\n\nFree daily word puzzle: https://playfits.app';
   }
   async function share() {
     const text = shareText();
