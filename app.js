@@ -421,6 +421,7 @@
   $('#btn-stats').onclick = () => { renderStats(); $('#dlg-stats').showModal(); };
   $('#btn-menu').onclick = () => {
     $('#menu-rate').hidden = !STORE; $('#menu-feedback').hidden = !Track.on;
+    $('#menu-guide').hidden = $('#menu-guide-sep').hidden = !!CAP;   // the guide page is not in the apps
     $('#menu-rate-where').textContent = CAP && CAP.getPlatform() === 'ios' ? 'Leave a rating on the App Store' : 'Leave a rating on Google Play';
     $('#dlg-menu').showModal();
   };

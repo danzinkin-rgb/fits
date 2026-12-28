@@ -15,7 +15,7 @@ tag `fits-rules-final`.
 | `index.html`, `style.css`, `app.js` | The game. No build step and no dependencies. |
 | `puzzles.js` | The chains, written by hand. Puzzle 1 is 11 Dec 2026; the list repeats after the last chain. |
 | `config.js` | Launch settings: play data (PostHog), web ads (AdSense) and app ads (AdMob). |
-| `privacy.html` | Privacy page. |
+| `privacy.html`, `guide.html` | Privacy page, and the how-to-play guide (website only; also helps AdSense approval). |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Offline support and install-to-home-screen. |
 | `icons/make-icons.js` | Draws every icon from one design. `make-app-icons.js` and `make-ios-icons.js` do the app icons and splash screens. |
 | `build-www.js` | Copies the game into `www/` for the Android and iPhone apps (`npm run android:sync`, `npm run ios:sync`). |
@@ -29,8 +29,8 @@ the stats.
 
 - **Website:** once `adsenseBannerSlot` in `config.js` holds a display ad unit ID, a 320 x 50 banner shows in the bar
   at the foot of the screen. Until then the bar stays hidden.
-- **Apps:** an AdMob banner at the foot of the screen (hidden while a dialog or the keyboard is up), a full-screen
-  ad after a finished puzzle when one is ready, and an optional ad before a past puzzle. `admobTest: true` shows
+- **Apps:** an AdMob banner at the foot of the screen through play (hidden only while a dialog is up), a larger
+  300 x 250 ad under the result of a finished puzzle, and an optional ad before a past puzzle. `admobTest: true` shows
   Google's sample ads; `npm run android:release` / `ios:release` switch live ads on in the app's copy only.
 
 See `docs/PIVOT-2.0.md` for the store updates that go with the switch from Fits to Pivot.
