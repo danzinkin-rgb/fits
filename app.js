@@ -137,10 +137,15 @@
   }
   setInterval(tick, 30000);
 
+  /* The shared message leads with the puzzle, so someone who has never heard of Pivot can try it from the message alone. */
   function shareText() {
-    return 'Pivot #' + (day + 1) + ' ' + (mode === 'hard' ? 'Hard' : 'Easy') + ' ' + (st.won ? '✅' : '❌') + '\n' +
-      st.log.map(ok => ok ? '🟩' : '🟥').join('') + (st.hints.length ? '  💡' + st.hints.length : '') + '\n' +
-      start + ' › ' + hidden.map(() => '?').join(' › ') + (mode === 'easy' ? ' › ' + words[3][0] : '') + '\nhttps://playfits.app';
+    const hard = mode === 'hard', gaps = hidden.length;
+    const chain = start + ' › ' + hidden.map(() => '?').join(' › ') + (hard ? '' : ' › ' + words[3][0]);
+    const ask = hard ? 'Can you find the next ' + gaps + ' words? Each one links to the word before.'
+      : 'Can you fill the ' + gaps + ' gaps? Each word links to the next.';
+    const result = 'Pivot #' + (day + 1) + (hard ? ' Hard' : '') + ': ' + (st.won ? 'solved' : 'beat me') + ' ' +
+      st.log.map(ok => ok ? '🟩' : '🟥').join('') + (st.hints.length ? ' 💡' + st.hints.length : '');
+    return chain + '\n' + ask + '\n\n' + result + '\nFree daily word puzzle: https://playfits.app';
   }
   async function share() {
     const text = shareText();
