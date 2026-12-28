@@ -16,13 +16,16 @@
   const MAX = { easy: 5, hard: 8 };
 
   /* ---------- days ----------
-     Puzzle 1 is 11 Dec 2026 in the player's own time zone. ?preview=N opens any puzzle (0-based) for testing,
-     saved apart from real play and never counted. */
+     Puzzle 1 is 11 Dec 2026 in the player's own time zone. ?preview=N (0-based) replays a past puzzle, saved apart
+     from real play and never counted; on localhost it opens any puzzle, for testing. ?day=N opens a past puzzle as
+     Past puzzles does (the answer pages link here). Neither can open today's or a later puzzle on the live site. */
   const EPOCH = Date.UTC(2026, 11, 11);
   const today = () => { const n = new Date(); return Math.floor((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - EPOCH) / 864e5); };
   const q = new URLSearchParams(location.search);
-  const preview = q.has('preview') ? +q.get('preview') : null;
-  const askDay = q.has('day') ? +q.get('day') : null;   // ?day=N (0-based) opens a past puzzle, as Past puzzles does: the answer pages link here
+  const num = k => /^\d{1,5}$/.test(q.get(k) || '') ? +q.get(k) : null;
+  const devHost = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const askPreview = num('preview'), preview = askPreview !== null && (askPreview < today() || devHost) ? askPreview : null;
+  const askDay = num('day');
   const chainFor = d => C[((d % C.length) + C.length) % C.length];
   const dateOf = d => new Date(EPOCH + d * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
@@ -446,7 +449,7 @@
   if (db.firstDay == null) { db.firstDay = today(); persist(); }
   const chosen = load('mode', null);
   Track.send('app_open', { first_visit: !valid(chosen) });
-  const pastAsked = Number.isInteger(askDay) && askDay >= 0 && askDay < today() ? askDay : null;
+  const pastAsked = askDay !== null && askDay < today() ? askDay : null;
   open(preview !== null ? preview : pastAsked !== null ? pastAsked : today(), valid(chosen) ? chosen : 'easy');   // new players start on Easy
   if (!load('seen', false)) { save('seen', true); $('#dlg-help').showModal(); }
 

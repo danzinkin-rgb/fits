@@ -14,6 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - run: node tools/answers-test.js   # stops here, publishing nothing, if a page could show a current or coming puzzle
       - run: node tools/answers.js
       - name: Commit if anything changed
         run: |
