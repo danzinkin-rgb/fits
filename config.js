@@ -11,8 +11,8 @@ window.FITS_CONFIG = {
   /* Google AdSense publisher ID, for example 'ca-pub-1234567890123456'. Leave empty until AdSense has approved the site. */
   adsenseClient: 'ca-pub-5785870881254475',
 
-  /* Ad unit ID of a display ad created in AdSense (a number). Shown as a banner under the result card. */
-  adsenseBannerSlot: '',
+  /* Ad unit ID of the 320 x 50 display ad created in AdSense. Shown in a bar fixed to the foot of the website. */
+  adsenseBannerSlot: '3495046235',
 
   /* Set to true only after Google has accepted the account into H5 Games Ads.
      Tidy up, practice, expert rounds and past puzzles then ask the player to watch a short ad first. */

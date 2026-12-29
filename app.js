@@ -297,14 +297,21 @@
         } catch (e) { amSize = null; } finally { amBusy = false; }
         return;
       }
-      const box = $('#ad-bar');
-      box.hidden = !(adsOn && CFG.adsenseBannerSlot);
-      document.body.classList.toggle('has-ad', !box.hidden);
-      if (box.hidden || box.dataset.filled) return;
-      box.dataset.filled = '1';
+      /* Website: a 320 x 50 AdSense banner fixed to the foot of the screen. The bar stays invisible (and the page
+         leaves no room for it) until Google has actually put an ad in it, so no empty strip shows before approval
+         or when there is no ad. */
+      const box = $('#ad-bar'), on = adsOn && !!CFG.adsenseBannerSlot;
+      box.hidden = !on;
+      document.body.classList.toggle('has-ad', on && box.dataset.filled === 'yes');
+      if (!on || box.dataset.filled) return;
+      box.dataset.filled = 'wait'; box.classList.add('ad-wait');
       const ins = document.createElement('ins');
       ins.className = 'adsbygoogle'; ins.style.cssText = 'display:inline-block;width:320px;height:50px';
       ins.dataset.adClient = CFG.adsenseClient; ins.dataset.adSlot = CFG.adsenseBannerSlot;
+      new MutationObserver(() => {
+        if (ins.dataset.adStatus !== 'filled') return;
+        box.dataset.filled = 'yes'; box.classList.remove('ad-wait'); document.body.classList.add('has-ad');
+      }).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
       box.append(ins);
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* ad blocked */ }
     },
