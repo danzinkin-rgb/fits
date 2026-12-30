@@ -297,21 +297,28 @@
         } catch (e) { amSize = null; } finally { amBusy = false; }
         return;
       }
+      /* Names here avoid 'ad' on purpose: ad blockers hide anything called .has-ad, .ad-bar and the like, and one
+         hid the whole page when the body carried has-ad.
       /* Website: a 320 x 50 AdSense banner fixed to the foot of the screen. The bar stays invisible (and the page
          leaves no room for it) until Google has actually put an ad in it, so no empty strip shows before approval
          or when there is no ad. */
-      const box = $('#ad-bar'), on = adsOn && !!CFG.adsenseBannerSlot;
+      const box = $('#foot-strip'), on = adsOn && !!CFG.adsenseBannerSlot;
       box.hidden = !on;
-      document.body.classList.toggle('has-ad', on && box.dataset.filled === 'yes');
+      document.body.classList.toggle('strip-on', on && box.dataset.filled === 'yes');
       if (!on || box.dataset.filled) return;
-      box.dataset.filled = 'wait'; box.classList.add('ad-wait');
+      box.dataset.filled = 'wait'; box.classList.add('strip-wait');
       const ins = document.createElement('ins');
       ins.className = 'adsbygoogle'; ins.style.cssText = 'display:inline-block;width:320px;height:50px';
       ins.dataset.adClient = CFG.adsenseClient; ins.dataset.adSlot = CFG.adsenseBannerSlot;
-      new MutationObserver(() => {
-        if (ins.dataset.adStatus !== 'filled') return;
-        box.dataset.filled = 'yes'; box.classList.remove('ad-wait'); document.body.classList.add('has-ad');
-      }).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+      /* Show the strip only when the ad is really there: Google marks it filled, and its frame is visible
+         (an ad blocker can hide the frame after Google has filled it). */
+      const show = () => {
+        const f = ins.querySelector('iframe');
+        if (box.dataset.filled === 'yes' || ins.dataset.adStatus !== 'filled' || !f || !f.offsetHeight) return;
+        box.dataset.filled = 'yes'; box.classList.remove('strip-wait'); document.body.classList.add('strip-on');
+      };
+      new MutationObserver(() => { show(); [500, 2000, 5000].forEach(t => setTimeout(show, t)); })
+        .observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
       box.append(ins);
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* ad blocked */ }
     },
