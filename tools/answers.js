@@ -38,12 +38,12 @@ const head = (title, desc, canon) => `<!doctype html>
 <link rel="canonical" href="https://playfits.app/answers/${canon}">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5785870881254475" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../style.css?v=38">
+<link rel="stylesheet" href="../style.css?v=44">
 <style>html, body { height: auto; overscroll-behavior: auto; }</style>
 </head>
 <body>
 <div class="page answers">
-  <p><a href="../">&lsaquo; Play today&rsquo;s chain</a> &middot; <a href="./">All past answers</a> &middot; <a href="../guide.html">How to play</a></p>
+  <p><a href="../Pivot/">&lsaquo; Play today&rsquo;s chain</a> &middot; <a href="./">All past answers</a> &middot; <a href="../guide.html">How to play</a></p>
 `;
 const foot = `  <p class="small"><a href="../privacy.html">Privacy</a></p>
 </div>
@@ -82,7 +82,7 @@ fs.writeFileSync(path.join(dir, 'reveal.js'), `(function () {
   } catch (e) { return; }
   if (!g) return;
   document.getElementById('play-text').textContent = (g.won ? 'You solved this one' : 'You played this one') + '. Fancy another go? A replay starts fresh and won’t change your record.';
-  var a = document.getElementById('play-link'); a.textContent = 'Play it again'; a.href = '../?preview=' + d;
+  var a = document.getElementById('play-link'); a.textContent = 'Play it again'; a.href = '../Pivot/?preview=' + d;
 })();
 `);
 for (const f of fs.readdirSync(dir)) if (/^\d+\.html$/.test(f)) fs.rmSync(path.join(dir, f));   // rebuilt below
@@ -102,7 +102,7 @@ for (const d of days) {
   <p class="small">${dateOf(d)}</p>
     <div class="play-box" id="play-box" data-day="${d}">
     <p id="play-text">Haven&rsquo;t played it yet? Try it before you look.</p>
-    <p><a class="play-cta" id="play-link" href="../?day=${d}">Play Pivot #${n}</a></p>
+    <p><a class="play-cta" id="play-link" href="../Pivot/?day=${d}">Play Pivot #${n}</a></p>
   </div>
   <h2>The chain</h2>
   <p>Stuck? Take a hint, or show one word at a time.</p>
@@ -125,7 +125,7 @@ ${rows.join('\n')}
   </ul>
 ${foot}`);
 
-const urls = ['', 'guide.html', 'answers/', ...days.map(d => `answers/${d + 1}.html`), 'privacy.html'];
+const urls = ['', 'Pivot/', 'TokenRush/', 'guide.html', 'answers/', ...days.map(d => `answers/${d + 1}.html`), 'privacy.html'];
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>https://playfits.app/${u}</loc></url>`).join('\n')}

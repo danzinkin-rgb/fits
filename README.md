@@ -1,9 +1,15 @@
+# playfits.app
+
+The website: a home page (`index.html`, `home.css`, `home.js`, `img/`) that lists the games, with the store links in `games.js`. Pivot is at `/Pivot/`
+(its page is `Pivot/index.html`; its other files are here in the root). Token Rush is at `/TokenRush/`: finished files only, built elsewhere, so never edit them here.
+Old addresses of Pivot (shared links, home-screen icons) are sent on from the home page.
+
 # Pivot
 
 A daily word puzzle. Four words in a chain, each linked to the next by a common phrase or a second meaning:
 Water › Plant › Factory › Products. Easy shows both ends; Hard shows only the start, with letter slots.
 
-Play: https://playfits.app/
+Play: https://playfits.app/Pivot/
 
 The repo and app ID keep the old name (Fits). The earlier rule game, and the word-game prototypes, are kept at the git
 tag `fits-rules-final`.
@@ -12,7 +18,7 @@ tag `fits-rules-final`.
 
 | File | What it holds |
 |---|---|
-| `index.html`, `style.css`, `app.js` | The game. No build step and no dependencies. |
+| `Pivot/index.html`, `style.css`, `app.js` | The game. No build step and no dependencies. |
 | `puzzles.js` | The chains, written by hand. Puzzle 1 is 11 Dec 2026; the list repeats after the last chain. |
 | `config.js` | Launch settings: play data (PostHog), web ads (AdSense) and app ads (AdMob). |
 | `privacy.html`, `guide.html` | Privacy page, and the how-to-play guide (website only; also helps AdSense approval). |

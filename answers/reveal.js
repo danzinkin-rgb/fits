@@ -27,5 +27,5 @@
   } catch (e) { return; }
   if (!g) return;
   document.getElementById('play-text').textContent = (g.won ? 'You solved this one' : 'You played this one') + '. Fancy another go? A replay starts fresh and won’t change your record.';
-  var a = document.getElementById('play-link'); a.textContent = 'Play it again'; a.href = '../?preview=' + d;
+  var a = document.getElementById('play-link'); a.textContent = 'Play it again'; a.href = '../Pivot/?preview=' + d;
 })();

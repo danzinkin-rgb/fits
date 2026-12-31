@@ -155,3 +155,10 @@ body.typing .foot-strip { display: none; }
 .answers .board:not(.js) .letters, .answers .board .found .letters, .answers .board:not(.js) .pills { display: none; }
 .answers .board .why, .answers .board .hint-text, .answers .board .pills { margin: 4px 0 0; }
 .answers .board .pills .hint-btn { margin: 4px 3px 0; }
+
+/* About: the other games */
+.others div { border-top: 2px solid var(--line); padding: 10px 0; }
+.others b, .others span { display: block; }
+.others span { color: var(--muted); }
+.others p { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 0; }
+.others a { font-weight: 700; padding: 10px 0; }

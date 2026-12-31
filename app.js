@@ -147,7 +147,7 @@
     const chain = start + ' › ' + hidden.map(() => '?').join(' › ') + (hard ? '' : ' › ' + words[3][0]);
     const ask = hard ? 'Find the next ' + gaps + ' words. Each one links to the word before.'
       : 'Fill the ' + gaps + ' gaps. Each word links to the next.';
-    return opener + '\n\n' + chain + '\n' + ask + '\n\nFree daily word puzzle: https://playfits.app';
+    return opener + '\n\n' + chain + '\n' + ask + '\n\nFree daily word puzzle: https://playfits.app/Pivot';
   }
   async function share() {
     const text = shareText();
@@ -453,6 +453,16 @@
   $('#menu-past').onclick = () => { $('#dlg-menu').close(); renderPast(); $('#dlg-past').showModal(); };
   $('#menu-rate').onclick = () => { $('#dlg-menu').close(); rateInStore('menu'); };
   $('#menu-feedback').onclick = () => { $('#dlg-menu').close(); $('#fb-text').value = ''; $('#dlg-feedback').showModal(); Track.send('feedback_opened'); };
+  $('#menu-about').onclick = () => {
+    const F = window.PLAYFITS, box = $('#about-games'), where = CAP ? CAP.getPlatform() : null; box.textContent = '';
+    $('#about-copy').textContent = '© ' + F.year + ' ' + F.owner + '. All rights reserved.';
+    F.games.filter(g => g.id !== 'pivot').forEach(g => {
+      const row = document.createElement('div'), name = document.createElement('b'), line = document.createElement('span'), go = document.createElement('p'); name.textContent = g.name; line.textContent = g.line;
+      F.links(g, where).filter(l => l[1]).forEach(l => { const a = document.createElement('a'); a.href = l[1]; a.textContent = l[0]; a.target = '_blank'; a.rel = 'noopener'; go.append(a); });
+      row.append(name, line, go); box.append(row);
+    });
+    $('#dlg-menu').close(); $('#dlg-about').showModal();
+  };
   document.querySelectorAll('dialog').forEach(d => {
     d.querySelectorAll('[data-close]').forEach(b => b.onclick = () => d.close());
     if (d.id !== 'dlg-ad') d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -462,6 +472,8 @@
   });
 
   /* A tab left open overnight moves on to the new puzzle when it is next looked at. */
+  const cameAt = Date.now();
+  addEventListener('pagehide', () => Track.send('app_close', { seconds: Math.round((Date.now() - cameAt) / 1000) }));
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && preview === null && !past && day !== today()) open(today(), load('mode', mode));
   });
