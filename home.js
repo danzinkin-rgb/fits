@@ -1,4 +1,4 @@
-/* Fills the home page from games.js, and counts visits the way Pivot does: no cookie, and a code that is forgotten when the page closes. */
+/* Fills the home page from games.js, shows one advert, and counts visits the way Pivot does: no cookie, and a code that is forgotten when the page closes. */
 (function () {
   var P = window.PLAYFITS, C = window.FITS_CONFIG || {}, made = Date.now(), id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'v' + made + Math.random().toString(36).slice(2);
   function send(event, more) {
@@ -21,6 +21,12 @@
     words.append(el('h2', '', g.name), el('p', 'line', g.line), el('p', 'about', g.about), el('p', 'needs', g.needs), go); s.append(pic, words); document.getElementById('games').append(s);
   });
   document.getElementById('copy').textContent = '© ' + P.year + ' ' + P.owner + '. All rights reserved.';
+  if (/^ca-pub-\d+$/.test(C.adsenseClient || '') && /^\d+$/.test(C.adsenseBannerSlot || '')) {
+    var box = document.getElementById('ad'), ins = el('ins', 'adsbygoogle'); ins.style.cssText = 'display:inline-block;width:' + (innerWidth < 768 ? '320px;height:50px' : '728px;height:90px');
+    ins.dataset.adClient = C.adsenseClient; ins.dataset.adSlot = C.adsenseBannerSlot; box.lastElementChild.append(ins);
+    new MutationObserver(function () { box.classList.toggle('on', ins.dataset.adStatus === 'filled'); }).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* blocked */ }
+  }
   var me = document.getElementById('linkedin'); if (P.linkedin) me.href = P.linkedin; else me.parentNode.hidden = true;
   me.addEventListener('click', function () { send('home_link', { to: 'me', link: 'LinkedIn' }); });
   send('home_open', { from: document.referrer ? new URL(document.referrer).hostname : '', source: (new URLSearchParams(location.search).get('utm_source') || '').slice(0, 40) });
