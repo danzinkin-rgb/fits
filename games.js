@@ -8,7 +8,7 @@ window.PLAYFITS = {
   games: [
     { id: 'tokenrush', name: 'Token Rush', play: 'https://playfits.app/TokenRush/', apple: '', google: '',
       line: 'Build the backbone of AI across the United States.',
-      about: 'A strategy game. Open data centres, lay fibre between cities and outlast the busts, against three rivals who want the same customers. About 40 minutes, or 3 hours for the long game.',
+      clip: true, about: 'A strategy game. Open data centers, lay fiber between cities and outlast the busts, against three rivals who want the same customers. About 40 minutes, or 3 hours for the long game.',
       needs: 'Computer, or iPad held sideways' },
     { id: 'pivot', name: 'Pivot', play: 'https://playfits.app/Pivot/', apple: 'https://apps.apple.com/app/id6834337603', google: '', testing: true,
       line: 'Four words in a chain. Find the missing links.',
