@@ -4,7 +4,7 @@
 window.PLAYFITS = {
   testerEmail: '',   /* where Google Play tester requests go. It is visible to everyone. Empty: the page says "coming soon" */
   owner: 'playfits.app', year: 2026,
-  linkedin: '',   /* Dan's LinkedIn address. Empty: the home page leaves the link out */
+  linkedin: 'https://www.linkedin.com/in/dan-zinkin/',   /* shown in About me on the home page */
   games: [
     { id: 'tokenrush', name: 'Token Rush', play: 'https://playfits.app/TokenRush/', apple: '', google: '',
       line: 'Build the backbone of AI across the United States.',
