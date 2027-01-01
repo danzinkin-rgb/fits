@@ -1,8 +1,10 @@
 /* The games and where to get each one. The home page and the About page in Pivot both read this list: change a link here and it changes in both.
-   play: opens in the browser. apple / google: store page. Leave google empty while a game is in closed testing: testers can then ask to join, if testerEmail is set. */
+   clip: img/<id>.mp4 plays in place of the picture.
+   play: opens in the browser. Empty for CityRunner on purpose: its browser version has every city unlocked, and the apps sell them. apple / google: store page. Leave google empty while a game is in closed testing: testers can then ask to join, if testerEmail is set. */
 window.PLAYFITS = {
   testerEmail: '',   /* where Google Play tester requests go. It is visible to everyone. Empty: the page says "coming soon" */
   owner: 'playfits.app', year: 2026,
+  linkedin: '',   /* Dan's LinkedIn address. Empty: the home page leaves the link out */
   games: [
     { id: 'tokenrush', name: 'Token Rush', play: 'https://playfits.app/TokenRush/', apple: '', google: '',
       line: 'Build the backbone of AI across the United States.',
@@ -10,12 +12,12 @@ window.PLAYFITS = {
       needs: 'Computer, or iPad held sideways' },
     { id: 'pivot', name: 'Pivot', play: 'https://playfits.app/Pivot/', apple: 'https://apps.apple.com/app/id6834337603', google: '', testing: true,
       line: 'Four words in a chain. Find the missing links.',
-      about: 'A daily word puzzle. Each word leads to the next by a common phrase or a second meaning: Water, Plant, Factory, Products. One new chain a day, the same for everyone.',
+      clip: true, about: 'A daily word puzzle. Each word leads to the next by a common phrase or a second meaning: Water, Plant, Factory, Products. One new chain a day, the same for everyone.',
       needs: 'Phone, tablet or computer' },
-    { id: 'cityrunner', name: 'CityRunner', play: 'https://danzinkin-rgb.github.io/CityRunner2/', apple: 'https://apps.apple.com/app/id6806808248', google: 'https://play.google.com/store/apps/details?id=uk.co.zinkin.cityrunner',
+    { id: 'cityrunner', name: 'CityRunner', play: '', apple: 'https://apps.apple.com/app/id6806808248', google: 'https://play.google.com/store/apps/details?id=uk.co.zinkin.cityrunner',
       line: 'Run the great cities, then rebuild their landmarks.',
-      about: 'An endless runner through real cities. Dodge the traffic, collect the pieces, and finish each street with a 60-second puzzle that puts a monument back together.',
-      needs: 'Phone, tablet or computer' },
+      clip: true, about: 'An endless runner through real cities. Dodge the traffic, collect the pieces, and finish each street with a 60-second puzzle that puts a monument back together.',
+      needs: 'Phone or tablet' },
   ],
 };
 /* Where a game can be had, as [words, address]. An app store does not allow links to the other store inside an app, so an app passes its own platform and gets only that one. */
