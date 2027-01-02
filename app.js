@@ -461,6 +461,9 @@
       F.links(g, where).filter(l => l[1]).forEach(l => { const a = document.createElement('a'); a.href = l[1]; a.textContent = l[0]; a.target = '_blank'; a.rel = 'noopener'; go.append(a); });
       row.append(name, line, go); box.append(row);
     });
+    /* On the website, an Android player can ask to become a tester. The apps do not show this. */
+    const test = !CAP && F.links(F.games.find(g => g.id === 'pivot')).find(l => l[1].startsWith('mailto:'));
+    if (test) { $('#about-test a').href = test[1]; $('#about-test').hidden = false; }
     $('#dlg-menu').close(); $('#dlg-about').showModal();
   };
   document.querySelectorAll('dialog').forEach(d => {

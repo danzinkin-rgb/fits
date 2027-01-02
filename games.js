@@ -2,7 +2,7 @@
    clip: img/<id>.mp4 plays in place of the picture.
    play: opens in the browser. Empty for CityRunner on purpose: its browser version has every city unlocked, and the apps sell them. apple / google: store page. Leave google empty while a game is in closed testing: testers can then ask to join, if testerEmail is set. */
 window.PLAYFITS = {
-  testerEmail: '',   /* where Google Play tester requests go. It is visible to everyone. Empty: the page says "coming soon" */
+  testerEmail: 'cityrunner.landmarkrun@gmail.com',   /* where Google Play tester requests go. It is visible to everyone. Empty: the page says "coming soon" */
   owner: 'playfits.app', year: 2026,
   linkedin: 'https://www.linkedin.com/in/dan-zinkin/',   /* shown in About me on the home page */
   games: [
